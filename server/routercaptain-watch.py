@@ -28,7 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 SOURCE = "https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py"
 NAME = "routercaptain-watch"
 PROGRAM = "/usr/local/bin/" + NAME
@@ -419,6 +419,9 @@ def find_key(project, folder="."):
 def read_key(path, project=None):
     """From a file, from the last installation, or pasted into the terminal."""
     try:
+        if path == "-":  # from the app's command: base64, so that no file and no process list shows it
+            text = sys.stdin.read(40000).strip()
+            return parse_key(text if text.startswith("{") else base64.b64decode(text, validate=True).decode("utf-8"))
         if path:
             with open(path, encoding="utf-8") as f:
                 return parse_key(f.read())
@@ -509,7 +512,7 @@ def install(a):
     if not a.topic and not old.get("topic"):
         say("!!   Without --topic the app does not know the channel. Copy the command in the app instead.")
     say("Now send yourself a test:  sudo " + NAME + " test")
-    if a.key and os.path.abspath(a.key) != KEY:
+    if a.key and a.key != "-" and os.path.abspath(a.key) != KEY:
         say("The key is stored now. You can delete the file you copied: " + a.key)
 
 
@@ -604,7 +607,7 @@ def main():
     i.add_argument("--address", help="abc.myfritz.net:49317")
     i.add_argument("--topic", help="name of the channel, from the app")
     i.add_argument("--project", help="Firebase project of the app, to check that the key fits")
-    i.add_argument("--key", help="private key file of the Firebase service account")
+    i.add_argument("--key", help="private key file of the Firebase service account, or - to read it from the input")
     i.add_argument("--lang", choices=sorted(TEXTS))
     for n in ("status", "test", "update", "remove", "run"):
         c.add_parser(n)

@@ -2,6 +2,7 @@
 import base64
 import http.server
 import importlib.util
+import io
 import json
 import os
 import pty
@@ -136,6 +137,21 @@ class Update(unittest.TestCase):
 
 
 class FindKey(unittest.TestCase):
+    def test_from_the_input(self):
+        with tempfile.TemporaryDirectory() as d:
+            text = json.dumps(make_key(d))
+        old = sys.stdin
+        try:
+            for given in (text, base64.b64encode(text.encode()).decode() + "\n"):
+                sys.stdin = io.StringIO(given)
+                self.assertEqual(rcw.read_key("-")["project_id"], "my-home-1")
+            for bad in ("", "?!", "aGVsbG8="):
+                sys.stdin = io.StringIO(bad)
+                with self.assertRaises(SystemExit):
+                    rcw.read_key("-")
+        finally:
+            sys.stdin = old
+
     def test_only_the_one_that_fits(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertIsNone(rcw.find_key("my-home-1", d))

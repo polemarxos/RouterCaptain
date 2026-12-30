@@ -2,11 +2,26 @@ package com.polemarxos.routercaptain.core
 
 import org.json.JSONObject
 
+/** The private key for the server. The app only puts it into the command and never saves it. */
+object ServerKey {
+    /** What the server program needs of it, on one line without any special character. */
+    fun parse(text: String, project: String): String {
+        fun wrong(p: FirebaseConfig.Problem): Nothing = throw FirebaseConfig.Wrong(p)
+        val o = runCatching { JSONObject(text) }.getOrNull() ?: wrong(FirebaseConfig.Problem.NOT_KEY)
+        if (o.has("project_info")) wrong(FirebaseConfig.Problem.PHONE_FILE)
+        val names = listOf("type", "project_id", "client_email", "private_key")
+        if (o.optString("type") != "service_account" || names.any { o.optString(it).isBlank() }) wrong(FirebaseConfig.Problem.NOT_KEY)
+        if (o.getString("project_id") != project) wrong(FirebaseConfig.Problem.OTHER_PROJECT)
+        val small = JSONObject().also { s -> names.forEach { s.put(it, o.getString(it)) } }
+        return java.util.Base64.getEncoder().encodeToString(small.toString().toByteArray())
+    }
+}
+
 /** What the app needs from google-services.json. None of it is secret, but it belongs to the user's own project. */
 data class FirebaseConfig(val project: String, val appId: String, val apiKey: String, val sender: String) {
     fun json(): String = JSONObject().put("p", project).put("a", appId).put("k", apiKey).put("s", sender).toString()
 
-    enum class Problem { NOT_JSON, SERVER_KEY, OTHER_APP }
+    enum class Problem { NOT_JSON, SERVER_KEY, OTHER_APP, NOT_KEY, PHONE_FILE, OTHER_PROJECT }
     class Wrong(val problem: Problem) : Exception(problem.name)
 
     companion object {

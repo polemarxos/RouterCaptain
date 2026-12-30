@@ -154,9 +154,11 @@ object Text {
     }
 
     /** The one line that installs the server program (server/ in the repository). */
-    fun watchCommand(remote: String, topic: String, project: String, greek: Boolean): String =
-        "curl -fsSLo rcw.py https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py" +
-            " && sudo python3 rcw.py install --address $remote --topic $topic --project $project --lang ${if (greek) "el" else "en"}"
+    /** One paste installs the program and sends a test. The space in front keeps it out of the shell's history. */
+    fun watchCommand(remote: String, topic: String, project: String, greek: Boolean, key: String): String =
+        " curl -fsSLo rcw.py https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py" +
+            " && echo $key | sudo python3 rcw.py install --address $remote --topic $topic --project $project --lang ${if (greek) "el" else "en"} --key -" +
+            " && sudo routercaptain-watch test; rm -f rcw.py"
 
     fun sameNet(a: String, b: String, prefix: Int): Boolean {
         fun n(s: String): Long? {

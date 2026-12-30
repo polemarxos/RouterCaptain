@@ -185,8 +185,8 @@ class BoxTests {
     }
 
     @Test fun commandForTheServer() {
-        val c = Text.watchCommand("abc.myfritz.net:49317", "rc-0a", "my-home-1", true)
-        assertTrue(c.endsWith("install --address abc.myfritz.net:49317 --topic rc-0a --project my-home-1 --lang el"))
+        val c = Text.watchCommand("abc.myfritz.net:49317", "rc-0a", "my-home-1", true, "QUJD")
+        assertTrue(c.contains(" && echo QUJD | sudo python3 rcw.py install --address abc.myfritz.net:49317 --topic rc-0a --project my-home-1 --lang el --key - && ")); assertTrue(c.startsWith(" "))
     }
 
     @Test fun outagesAreKeptAndCorrected() {

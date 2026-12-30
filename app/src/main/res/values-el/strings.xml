@@ -225,19 +225,23 @@
     <string name="outages_gap">Άγνωστο από %1$s έως %2$s: το FRITZ!Box είχε ήδη σβήσει αυτές τις εγγραφές. Άνοιγε την εφαρμογή πιο συχνά.</string>
     <string name="watch_title">Ειδοποίηση όταν πέφτει το internet</string>
     <string name="watch_copy">Αντιγραφή εντολής</string>
-    <string name="watch3">Δοκίμασέ το στον server: sudo routercaptain-watch test</string>
+    <string name="watch3">Κάνε επικόλληση της εντολής στον server σου. Εγκαθιστά το πρόγραμμα και στέλνει δοκιμή. Έχει μέσα το κλειδί και τη διεύθυνσή σου, γι’ αυτό μην τη μοιραστείς.</string>
     <string name="watch_channel">Internet στο σπίτι</string>
     <string name="watch_text">Ένα μικρό πρόγραμμα στον δικό σου server κοιτάζει κάθε λεπτό αν απαντά το FRITZ!Box και σου στέλνει ειδοποίηση μέσα από το δικό σου project στο Firebase. Στο κινητό δεν τρέχει τίποτα γι’ αυτό και ο server δεν παίρνει τον κωδικό σου.</string>
     <string name="watch_guide">Οδηγίες βήμα βήμα</string>
     <string name="watch1">Φόρτωσε το google-services.json από το project σου στο Firebase.</string>
     <string name="watch1_done">Συνδεδεμένο με το project %1$s.</string>
     <string name="watch_load">Επιλογή αρχείου</string>
-    <string name="watch2">Βάλε το αρχείο με το ιδιωτικό κλειδί του project στον server σου και τρέξε εκεί αυτή την εντολή. Έχει μέσα τη διεύθυνση MyFRITZ! σου, γι’ αυτό μην τη μοιραστείς.</string>
+    <string name="watch2">Διάλεξε και το κλειδί του server. Στο Firebase: Project settings, Service accounts, Generate new private key. Η εφαρμογή δεν το αποθηκεύει.</string>
     <string name="watch_muted">Οι ειδοποιήσεις της εφαρμογής είναι κλειστές στις ρυθμίσεις του κινητού.</string>
-    <string name="watch_err_key">Αυτό είναι το ιδιωτικό κλειδί για τον server. Δεν πρέπει να είναι στο κινητό: σβήσ’ το από εδώ και διάλεξε το google-services.json.</string>
+    <string name="watch_err_key">Αυτό είναι το κλειδί του server και μπαίνει στο βήμα 2. Εδώ διάλεξε το google-services.json.</string>
     <string name="watch_err_app">Το αρχείο είναι για άλλη εφαρμογή. Στο Firebase πρόσθεσε εφαρμογή Android με όνομα πακέτου com.polemarxos.routercaptain.</string>
     <string name="watch_err_file">Αυτό δεν είναι το google-services.json.</string>
     <string name="watch_err_google">Η Google δεν δέχτηκε τη σύνδεση. Δες αν το κινητό έχει internet και υπηρεσίες Google Play και δοκίμασε ξανά.</string>
+    <string name="watch2_done">Το κλειδί του server είναι έτοιμο. Χάνεται όταν κλείσεις την εφαρμογή.</string>
+    <string name="watch_err_phone">Αυτό είναι το google-services.json του βήματος 1. Εδώ διάλεξε το ιδιωτικό κλειδί από το Service accounts.</string>
+    <string name="watch_err_project">Το κλειδί είναι από άλλο project στο Firebase. Τα δύο αρχεία πρέπει να είναι από το ίδιο.</string>
+    <string name="watch_err_nokey">Αυτό δεν είναι το ιδιωτικό κλειδί από το Service accounts.</string>
     <string name="outages_unread">Το ημερολόγιο έχει διατύπωση που η εφαρμογή δεν αναγνωρίζει ακόμα, οπότε δεν μπορεί να δείξει διακοπές. Στείλε το αρχείο σφαλμάτων, έχει ένα παράδειγμα.</string>
     <string name="dur_m">%1$d λ.</string>
 </resources>

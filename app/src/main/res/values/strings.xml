@@ -226,19 +226,23 @@
     <string name="outages_gap">Not known from %1$s to %2$s: the FRITZ!Box had already deleted those entries. Open the app more often.</string>
     <string name="watch_title">Alert when the internet is down</string>
     <string name="watch_copy">Copy command</string>
-    <string name="watch3">Try it on the server: sudo routercaptain-watch test</string>
+    <string name="watch3">Paste the command into your server. It installs the program and sends a test. It contains the key and your address, so do not share it.</string>
     <string name="watch_channel">Internet at home</string>
     <string name="watch_text">A small program on your own server looks once a minute whether the FRITZ!Box answers and sends you a notification through your own Firebase project. Nothing runs on the phone for it, and the server does not get your password.</string>
     <string name="watch_guide">Step-by-step instructions</string>
     <string name="watch1">Load google-services.json of your Firebase project.</string>
     <string name="watch1_done">Connected to the Firebase project %1$s.</string>
     <string name="watch_load">Choose file</string>
-    <string name="watch2">Copy the private key file of the project to your server and run this command there. It contains your MyFRITZ! address, so do not share it.</string>
+    <string name="watch2">Choose the server’s key too. In Firebase: Project settings, Service accounts, Generate new private key. The app does not save it.</string>
     <string name="watch_muted">Notifications are off for this app in the phone’s settings.</string>
-    <string name="watch_err_key">This is the private key for the server. It must not be on the phone: delete it here and choose google-services.json.</string>
+    <string name="watch_err_key">This is the server’s key. It belongs in step 2. Choose google-services.json here.</string>
     <string name="watch_err_app">This file is for another app. In Firebase, add an Android app with the package name com.polemarxos.routercaptain.</string>
     <string name="watch_err_file">This is not google-services.json.</string>
     <string name="watch_err_google">Google did not accept the connection. Check that the phone has internet and Google Play services, then try again.</string>
+    <string name="watch2_done">The server’s key is ready. It is gone when you close the app.</string>
+    <string name="watch_err_phone">This is google-services.json from step 1. Choose the private key from Service accounts here.</string>
+    <string name="watch_err_project">This key belongs to another Firebase project. Both files must come from the same one.</string>
+    <string name="watch_err_nokey">This is not the private key from Service accounts.</string>
     <string name="outages_unread">The event log is written in words that the app does not know yet, so outages cannot be shown. Send the error log, it contains an example.</string>
     <string name="dur_m">%1$d min</string>
 </resources>

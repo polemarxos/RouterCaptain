@@ -169,10 +169,13 @@ fun WatchCard(saved: Saved, push: PushUi, actions: Actions) {
         }
         if (push.error != null) Text(stringResource(push.error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         if (push.muted && saved.project.isNotEmpty()) Text(stringResource(R.string.watch_muted), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-        Text("2. " + stringResource(R.string.watch2), style = MaterialTheme.typography.bodyMedium)
-        FilledTonalButton(actions::copyWatchCommand, enabled = saved.project.isNotEmpty() && saved.remote.isNotEmpty()) {
+        Text("2. " + stringResource(if (push.key) R.string.watch2_done else R.string.watch2), style = MaterialTheme.typography.bodyMedium)
+        val ready = saved.project.isNotEmpty() && saved.remote.isNotEmpty() && !push.busy
+        if (!push.key) FilledTonalButton(actions::loadServerKey, enabled = ready) { Text(stringResource(R.string.watch_load)) }
+        if (push.keyError != null) Text(stringResource(push.keyError), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        Text("3. " + stringResource(R.string.watch3), style = MaterialTheme.typography.bodyMedium)
+        FilledTonalButton(actions::copyWatchCommand, enabled = ready && push.key) {
             Icon(Icons.Outlined.ContentCopy, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.watch_copy))
         }
-        Text("3. " + stringResource(R.string.watch3), style = MaterialTheme.typography.bodyMedium)
     }
 }

@@ -1,5 +1,8 @@
 # Changes
 
+## 1.6.0
+- Alerts: choose the server key in the app as well, and it copies one finished command that installs the server program and sends a test. The key is not saved on the phone
+
 ## 1.5.0
 - Alert when the internet at home is down: RouterCaptain Watch, a small program for your own server (folder `server`), sends it through your own Firebase project. The app reads `google-services.json` and gives you the finished install command. Nothing runs on the phone
 - The server program updates itself with `sudo routercaptain-watch update`

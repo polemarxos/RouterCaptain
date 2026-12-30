@@ -13,7 +13,7 @@ data class OutsideUi(val busy: Boolean = false, val result: Int? = null, val goo
 )
 
 /** The alert card: busy, and why the last try failed. */
-data class PushUi(val busy: Boolean = false, val error: Int? = null, val muted: Boolean = false)
+data class PushUi(val busy: Boolean = false, val error: Int? = null, val muted: Boolean = false, val key: Boolean = false, val keyError: Int? = null)
 
 /** What the login screen shows. */
 data class LoginUi(val host: String = "fritz.box", val busy: Boolean = false, val error: Int? = null, val vpn: Boolean = false)
@@ -46,6 +46,7 @@ interface Actions {
     fun copyWatchCommand() {}
     fun loadFirebase() {}
     fun removeFirebase() {}
+    fun loadServerKey() {}
     fun openWatchGuide() {}
     fun openVpn() {}
     fun checkUpdate() {}

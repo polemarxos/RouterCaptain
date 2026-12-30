@@ -4,8 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersion = "1.5.0"
-val appVersionCode = 10500
+val appVersion = "1.6.0"
+val appVersionCode = 10600
 
 // The signing key is not in the repository. Without it the build works, signed with your own debug key.
 val keyPassFile = rootProject.file("keystore/password.txt")

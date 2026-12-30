@@ -191,10 +191,16 @@ class Screens {
         fun problem(s: String) = org.junit.Assert.assertThrows(FirebaseConfig.Wrong::class.java) { FirebaseConfig.parse(s, me) }.problem
         assertEquals(FirebaseConfig.Problem.OTHER_APP, problem(file("x.y"))); assertEquals(FirebaseConfig.Problem.NOT_JSON, problem("hello")); assertEquals(FirebaseConfig.Problem.NOT_JSON, problem("{}"))
         assertEquals(FirebaseConfig.Problem.SERVER_KEY, problem("""{"type":"service_account","private_key":"x"}"""))
+        val key = """{"type":"service_account","project_id":"my-home-1","client_email":"x@y.z","private_key":"-----BEGIN\nabc/+=\n","client_id":"7"}"""
+        val sent = org.json.JSONObject(String(java.util.Base64.getDecoder().decode(ServerKey.parse(key, "my-home-1"))))
+        assertEquals("-----BEGIN\nabc/+=\n", sent.getString("private_key")); assertEquals(4, sent.length())
+        fun keyProblem(s: String) = org.junit.Assert.assertThrows(FirebaseConfig.Wrong::class.java) { ServerKey.parse(s, "my-home-1") }.problem
+        assertEquals(FirebaseConfig.Problem.PHONE_FILE, keyProblem(file(me))); assertEquals(FirebaseConfig.Problem.NOT_KEY, keyProblem("x"))
+        assertEquals(FirebaseConfig.Problem.OTHER_PROJECT, keyProblem(key.replace("my-home-1", "other-1")))
         // Without a project of the user, Firebase must not start at all.
         assertEquals(0, com.google.firebase.FirebaseApp.getApps(rule.activity).size)
-        for ((n, p) in listOf("new" to PushUi(error = R.string.watch_err_key), "done" to PushUi())) {
-            show("el", false, 1.3f) { WatchCard(Demo.saved.copy(remote = "abc.myfritz.net:49317", project = if (n == "done") "my-home-1" else ""), p, Actions.None) }
+        for ((n, p) in listOf("new" to PushUi(error = R.string.watch_err_key), "key" to PushUi(keyError = R.string.watch_err_phone), "done" to PushUi(key = true))) {
+            show("el", false, 1.3f) { WatchCard(Demo.saved.copy(remote = "abc.myfritz.net:49317", project = if (n != "new") "my-home-1" else ""), p, Actions.None) }
             save(rule.activity.findViewById<View>(android.R.id.content), "app/build/layout/push-$n.png")
         }
     }

@@ -18,7 +18,7 @@ You will download **two files** from Firebase. Do not mix them up:
 | File | Goes to | Secret? |
 |---|---|---|
 | `google-services.json` | the phone | no |
-| `…-firebase-adminsdk-….json` (private key) | the server | **yes** |
+| `…-firebase-adminsdk-….json` (private key) | the server, through the app's command | **yes** |
 
 ## 1. Create the Firebase project
 1. Open [console.firebase.google.com](https://console.firebase.google.com) and create a new project, for example `my-home`. Use one only for this
@@ -33,24 +33,14 @@ You will download **two files** from Firebase. Do not mix them up:
 
 ## 3. Get the key for the server
 1. In Firebase: the gear → **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**. A file is downloaded
-2. Copy it to your server, for example from your computer:
-```
-scp my-home-firebase-adminsdk-abc.json user@my-server:key.json
-```
-Whoever has this file can send notifications through your project. Never put it on GitHub, in a chat or on the phone.
+2. In the app, step 2: **Choose file** and pick it. The app does not save it, it only puts it into the command
+
+Whoever has this file can send notifications through your project. Never put it on GitHub or in a chat, and delete the download when you are done.
 
 ## 4. Install on the server
-In the app press **Copy command**, paste it into the terminal of your server and run it. It looks like this:
-```
-curl -fsSLo rcw.py https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py && sudo python3 rcw.py install --address abc.myfritz.net:49317 --topic rc-… --project my-home --lang en
-```
-Run it in the folder where the key is and it finds the file by itself. Otherwise it asks for it, or add `--key path/key.json` to the end of the command.
+In the app press **Copy command**, paste it into the terminal of your server and press Enter. It installs the program and sends you a test notification.
 
-Then send yourself a test and delete the copied key. The program has stored its own copy:
-```
-sudo routercaptain-watch test
-rm key.json rcw.py
-```
+The command contains the key and your address, so do not share it. It starts with a space so that Ubuntu and Debian leave it out of the history.
 
 ## Commands
 ```

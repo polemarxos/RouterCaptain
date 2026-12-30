@@ -26,6 +26,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.polemarxos.routercaptain.core.BoxError
 import com.polemarxos.routercaptain.core.FirebaseConfig
+import com.polemarxos.routercaptain.core.ServerKey
 import com.polemarxos.routercaptain.core.Host
 import com.polemarxos.routercaptain.core.Text
 import com.polemarxos.routercaptain.data.DebugLog
@@ -56,7 +57,7 @@ class MainActivity : AppCompatActivity(), Actions {
     private var host by mutableStateOf("")
     private var remote by mutableStateOf("")
     private var outsideUi by mutableStateOf(OutsideUi())
-    private var pushUi by mutableStateOf(PushUi())
+    private var pushUi by mutableStateOf(PushUi(key = Push.serverKey != null))
     private var now by mutableLongStateOf(System.currentTimeMillis())
     private var confirmJob: Job? = null
     private val snackbar = SnackbarHostState()
@@ -316,10 +317,16 @@ class MainActivity : AppCompatActivity(), Actions {
     override fun clearLog() = DebugLog.clear()
     override fun copyWatchCommand() {
         val c = Prefs.firebase.value ?: return
-        copyText(Text.watchCommand(remote, Prefs.watchTopic(), c.project, resources.configuration.locales[0].language == "el"))
+        val key = Push.serverKey ?: return
+        val clip = ClipData.newPlainText("RouterCaptain", Text.watchCommand(remote, Prefs.watchTopic(), c.project, resources.configuration.locales[0].language == "el", key))
+        // Android then hides the text in its clipboard preview. The name is a constant only since Android 13.
+        clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+        android.widget.Toast.makeText(this, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private val pickFirebase = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) useFirebase(uri) }
+    private val pickKey = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) useServerKey(uri) }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { checkMuted() }
 
     private fun checkMuted() { pushUi = pushUi.copy(muted = !NotificationManagerCompat.from(this).areNotificationsEnabled()) }
@@ -327,20 +334,47 @@ class MainActivity : AppCompatActivity(), Actions {
     // Some file apps give .json another type, so every file can be picked and its content is checked.
     override fun loadFirebase() { runCatching { pickFirebase.launch(arrayOf("*/*")) } }
 
+    override fun loadServerKey() { runCatching { pickKey.launch(arrayOf("*/*")) } }
+
+    private suspend fun readFile(uri: Uri): String = withContext(Dispatchers.IO) {
+        contentResolver.openInputStream(uri)!!.use { s -> ByteArray(200_000).let { b -> var n = 0; while (n < b.size) { val r = s.read(b, n, b.size - n); if (r < 0) break; n += r }; String(b, 0, n) } }
+    }
+
+    private fun useServerKey(uri: Uri) {
+        val c = Prefs.firebase.value ?: return
+        lifecycleScope.launch {
+            Push.serverKey = null
+            val error = try {
+                Push.serverKey = ServerKey.parse(readFile(uri), c.project)
+                null
+            } catch (e: FirebaseConfig.Wrong) {
+                when (e.problem) {
+                    FirebaseConfig.Problem.PHONE_FILE -> R.string.watch_err_phone
+                    FirebaseConfig.Problem.OTHER_PROJECT -> R.string.watch_err_project
+                    else -> R.string.watch_err_nokey
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                DebugLog.log("server key: ${e.javaClass.simpleName}")
+                R.string.watch_err_nokey
+            }
+            pushUi = pushUi.copy(key = Push.serverKey != null, keyError = error)
+        }
+    }
+
     private fun useFirebase(uri: Uri) {
         pushUi = PushUi(busy = true)
         lifecycleScope.launch {
             pushUi = try {
-                val text = withContext(Dispatchers.IO) {
-                    contentResolver.openInputStream(uri)!!.use { s -> ByteArray(200_000).let { b -> var n = 0; while (n < b.size) { val r = s.read(b, n, b.size - n); if (r < 0) break; n += r }; String(b, 0, n) } }
-                }
+                val text = readFile(uri)
                 Push.connect(applicationContext, FirebaseConfig.parse(text, packageName))
                 PushUi()
             } catch (e: FirebaseConfig.Wrong) {
                 PushUi(error = when (e.problem) {
                     FirebaseConfig.Problem.SERVER_KEY -> R.string.watch_err_key
                     FirebaseConfig.Problem.OTHER_APP -> R.string.watch_err_app
-                    FirebaseConfig.Problem.NOT_JSON -> R.string.watch_err_file
+                    else -> R.string.watch_err_file
                 })
             } catch (e: Exception) {
                 if (e is CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e

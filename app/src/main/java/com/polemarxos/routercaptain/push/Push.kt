@@ -26,6 +26,9 @@ import kotlin.coroutines.resumeWithException
 object Push {
     const val CHANNEL = "outage"
 
+    /** Private key for the server, only in memory and only until the app is closed. */
+    var serverKey: String? = null
+
     /** Runs whenever the process starts, also when Google wakes it for a message. */
     fun init(context: Context) {
         val c = Prefs.firebase.value ?: return
@@ -75,6 +78,7 @@ object Push {
         }.onFailure { DebugLog.log("firebase: sign-off ${it.javaClass.simpleName}") }
         FirebaseApp.getApps(context).forEach { it.delete() }
         Prefs.setFirebase(null)
+        serverKey = null
     }
 
     private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { k ->
