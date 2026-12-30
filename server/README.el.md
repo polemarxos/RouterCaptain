@@ -44,7 +44,7 @@ scp my-home-firebase-adminsdk-abc.json user@my-server:key.json
 ```
 curl -fsSLo rcw.py https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py && sudo python3 rcw.py install --address abc.myfritz.net:49317 --topic rc-… --project my-home --lang el
 ```
-Όταν ζητήσει το ιδιωτικό κλειδί (Firebase private key), γράψε πού είναι το αρχείο: `key.json`
+Τρέξ’ τη στον φάκελο όπου είναι το κλειδί και το βρίσκει μόνη της. Αλλιώς το ζητάει, ή πρόσθεσε στο τέλος της εντολής `--key φάκελος/key.json`.
 
 Μετά στείλε μια δοκιμή και σβήσε το αντίγραφο του κλειδιού. Το πρόγραμμα έχει κρατήσει το δικό του:
 ```

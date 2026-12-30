@@ -44,7 +44,7 @@ In the app press **Copy command**, paste it into the terminal of your server and
 ```
 curl -fsSLo rcw.py https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py && sudo python3 rcw.py install --address abc.myfritz.net:49317 --topic rc-… --project my-home --lang en
 ```
-When it asks for the Firebase private key, type the path of the file: `key.json`
+Run it in the folder where the key is and it finds the file by itself. Otherwise it asks for it, or add `--key path/key.json` to the end of the command.
 
 Then send yourself a test and delete the copied key. The program has stored its own copy:
 ```

@@ -28,7 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 SOURCE = "https://raw.githubusercontent.com/polemarxos/RouterCaptain/main/server/routercaptain-watch.py"
 NAME = "routercaptain-watch"
 PROGRAM = "/usr/local/bin/" + NAME
@@ -367,7 +367,7 @@ def need_root():
         sys.exit("Please run this with sudo.")
 
 
-def ask(question, default=""):
+def ask(question, default="", option="see --help"):
     try:
         # Two files, because Python cannot open a terminal for reading and writing at once.
         with open("/dev/tty", "w", encoding="utf-8") as out, open("/dev/tty", encoding="utf-8", errors="replace") as t:
@@ -375,7 +375,14 @@ def ask(question, default=""):
             out.flush()
             return t.readline().strip() or default
     except OSError:
-        sys.exit("Missing: " + question + ". Give it on the command line, see --help.")
+        pass
+    # No terminal of its own, for example in a web console or a script.
+    if sys.stdin is not None and sys.stdin.isatty():
+        try:
+            return input(question + (" [" + default + "]" if default else "") + ": ").strip() or default
+        except (EOFError, OSError):
+            pass
+    sys.exit("Cannot ask here: " + question + ".\nAdd it to the end of the command: " + option)
 
 
 def systemctl(*args, quiet=False):
@@ -392,6 +399,23 @@ def write_secret(path, text):
     os.replace(path + ".new", path)
 
 
+def find_key(project, folder="."):
+    """The key file in this folder, if there is exactly one that fits."""
+    fits = []
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if not name.endswith(".json") or not os.path.isfile(path) or os.path.getsize(path) > 20000:
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                key = parse_key(f.read())
+        except (OSError, ValueError):
+            continue
+        if not project or key["project_id"] == project:
+            fits.append(path)
+    return fits[0] if len(fits) == 1 else None
+
+
 def read_key(path, project=None):
     """From a file, from the last installation, or pasted into the terminal."""
     try:
@@ -404,7 +428,11 @@ def read_key(path, project=None):
             if not project or stored["project_id"] == project:
                 return stored
             say("The stored key belongs to another Firebase project (%s)." % stored["project_id"])
-        first = ask("Firebase private key: the path of the file, or paste its content here")
+        found = find_key(project)
+        if found:
+            say("Using the key in " + found)
+            return read_key(found)
+        first = ask("Firebase private key: the path of the file, or paste its content here", option="--key key.json")
         if not first.startswith("{"):
             return read_key(os.path.expanduser(first))
         text = first
@@ -440,10 +468,10 @@ def install(a):
             old = {"address": "%s:%d" % o.address, "topic": o.topic, "lang": o.lang}
         except (OSError, ValueError):
             pass
-    address = a.address or old.get("address") or ask("Internet address of your router, like abc.myfritz.net:49317")
+    address = a.address or old.get("address") or ask("Internet address of your router, like abc.myfritz.net:49317", option="--address abc.myfritz.net:49317")
     if parse_address(address) is None:
         sys.exit("This is not an address like abc.myfritz.net:49317")
-    lang = a.lang or old.get("lang") or ask("Language of the messages, en or el", "en")
+    lang = a.lang or old.get("lang") or ask("Language of the messages, en or el", "en", "--lang en")
     if lang not in TEXTS:
         sys.exit("Languages: " + ", ".join(TEXTS))
     topic = a.topic or old.get("topic") or "rc-" + secrets.token_hex(12)

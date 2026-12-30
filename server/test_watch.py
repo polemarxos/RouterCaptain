@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import pty
+import shutil
 import socket
 import subprocess
 import sys
@@ -132,6 +133,20 @@ class Update(unittest.TestCase):
                 rcw.newer(bad)
         with self.assertRaises(SyntaxError):
             rcw.newer(next_one.replace("def newer(", "def newer("[:-1] + "[", 1))
+
+
+class FindKey(unittest.TestCase):
+    def test_only_the_one_that_fits(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(rcw.find_key("my-home-1", d))
+            make_key(d)
+            os.rename(d + "/firebase", d + "/a.json")
+            with open(d + "/google-services.json", "w") as f:
+                f.write('{"project_info": {}}')
+            self.assertEqual(rcw.find_key("my-home-1", d), d + "/a.json")
+            self.assertIsNone(rcw.find_key("other", d))
+            shutil.copyfile(d + "/a.json", d + "/b.json")
+            self.assertIsNone(rcw.find_key("my-home-1", d))
 
 
 class Terminal(unittest.TestCase):
