@@ -1,5 +1,8 @@
 package com.polemarxos.routercaptain
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -133,7 +136,18 @@ class Screens {
         // Pictures for the README, normal text size
         for ((i, tab) in listOf(Tab.HOME, Tab.DEVICES, Tab.GUEST, Tab.ROUTER).withIndex()) for (lang in listOf("en", "el")) {
             show(lang, false, 1f) { AppScreen(tab, {}, Demo.state, Demo.saved, none, now = Demo.now) }
-            save(page(), if (lang == "en") "store/screenshots/${i + 1}.png" else "app/build/layout/shot-el-${i + 1}.png")
+            save(page(), "store/screenshots/${if (lang == "en") "" else "el/"}${i + 1}.png")
+        }
+        for (lang in listOf("en", "el")) for (i in 5..6) {
+            show(lang, false, 1f) {
+                androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize(), color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
+                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) {
+                        if (i == 5) OutageCard(Demo.saved.outages, Demo.now, none)
+                        else WatchCard(Demo.saved.copy(remote = "abc.myfritz.net:49317", project = "my-home"), PushUi(key = true), none)
+                    }
+                }
+            }
+            save(page(), "store/screenshots/${if (lang == "en") "" else "el/"}$i.png")
         }
     }
 

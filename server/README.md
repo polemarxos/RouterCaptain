@@ -31,6 +31,8 @@ You will download **two files** from Firebase. Do not mix them up:
 4. Get the file onto your phone
 5. RouterCaptain → Settings → *Alert when the internet is down* → **Choose file**. It should say that it is connected to your project. Allow notifications when asked
 
+<img src="../store/screenshots/6.png" width="240">
+
 ## 3. Get the key for the server
 1. In Firebase: the gear → **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**. A file is downloaded
 2. In the app, step 2: **Choose file** and pick it. The app does not save it, it only puts it into the command
@@ -59,7 +61,10 @@ It never updates by itself, only when you run `update`. If the new version does 
 | *Your router does not answer from here* | Check the address and port, and that internet access over HTTPS is on in the FRITZ!Box. If your home has only IPv6, the server needs IPv6 too |
 | *Both must be the same* | The key and `google-services.json` come from two different projects. Download both from the same one |
 | *Google answered 403* | Project settings → Cloud Messaging: the *Firebase Cloud Messaging API (V1)* must be enabled |
-| *Google answered 400* or *401* | The key was deleted in Firebase, or the clock of the server is wrong (`timedatectl`). Generate a new key and run `install --key key.json` |
+| *Google answered 400* or *401* | The key was deleted in Firebase, or the clock of the server is wrong (`timedatectl`). Generate a new key, choose it in the app and run the new command |
+| *routercaptain-watch: command not found* | The program is not installed yet. Run the command from the app first |
+| *Cannot ask here* or *Missing: Firebase private key* | The command came from version 1.5.0 or was copied without the key. Update the app and copy it again |
+| *systemd … is too old* | The server needs Ubuntu 22.04, Debian 11 or newer |
 | Google took the message, but nothing arrives | Allow notifications for the app. A new channel can take a few minutes, so try again. Check that the command came from this phone |
 | The app says the file is for another app | The package name in Firebase is not `com.polemarxos.routercaptain` |
 

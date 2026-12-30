@@ -31,6 +31,8 @@
 4. Βάλε το αρχείο στο κινητό σου
 5. RouterCaptain → Ρυθμίσεις → *Ειδοποίηση όταν πέφτει το internet* → **Επιλογή αρχείου**. Πρέπει να γράψει ότι συνδέθηκε με το project σου. Όταν ρωτήσει, επίτρεψε τις ειδοποιήσεις
 
+<img src="../store/screenshots/el/6.png" width="240">
+
 ## 3. Πάρε το κλειδί για τον server
 1. Στο Firebase: γρανάζι → **Project settings** → **Service accounts** → **Generate new private key** → **Generate key**. Κατεβαίνει ένα αρχείο
 2. Στην εφαρμογή, στο βήμα 2: **Επιλογή αρχείου** και διάλεξέ το. Η εφαρμογή δεν το αποθηκεύει, το βάζει μόνο μέσα στην εντολή
@@ -59,7 +61,10 @@ journalctl -u routercaptain-watch  # το αρχείο καταγραφής
 | *Your router does not answer from here* | Έλεγξε διεύθυνση και θύρα, και ότι στο FRITZ!Box είναι ανοιχτή η πρόσβαση από το internet με HTTPS. Αν το σπίτι έχει μόνο IPv6, χρειάζεται IPv6 και ο server |
 | *Both must be the same* | Το κλειδί και το `google-services.json` είναι από δύο διαφορετικά projects. Κατέβασέ τα από το ίδιο |
 | *Google answered 403* | Project settings → Cloud Messaging: πρέπει να είναι ενεργό το *Firebase Cloud Messaging API (V1)* |
-| *Google answered 400* ή *401* | Το κλειδί σβήστηκε στο Firebase ή η ώρα του server είναι λάθος (`timedatectl`). Βγάλε νέο κλειδί και τρέξε `install --key key.json` |
+| *Google answered 400* ή *401* | Το κλειδί σβήστηκε στο Firebase ή η ώρα του server είναι λάθος (`timedatectl`). Βγάλε νέο κλειδί, διάλεξέ το στην εφαρμογή και τρέξε τη νέα εντολή |
+| *routercaptain-watch: command not found* | Το πρόγραμμα δεν έχει εγκατασταθεί ακόμα. Τρέξε πρώτα την εντολή από την εφαρμογή |
+| *Cannot ask here* ή *Missing: Firebase private key* | Η εντολή είναι από την έκδοση 1.5.0, χωρίς το κλειδί μέσα. Ενημέρωσε την εφαρμογή και αντίγραψέ την ξανά |
+| *systemd … is too old* | Ο server θέλει Ubuntu 22.04, Debian 11 ή νεότερο |
 | Η Google πήρε το μήνυμα αλλά δεν έρχεται τίποτα | Επίτρεψε τις ειδοποιήσεις της εφαρμογής. Ένα νέο κανάλι μπορεί να θέλει λίγα λεπτά, οπότε ξαναδοκίμασε. Δες ότι η εντολή είναι από αυτό το κινητό |
 | Η εφαρμογή λέει ότι το αρχείο είναι για άλλη εφαρμογή | Το όνομα πακέτου στο Firebase δεν είναι `com.polemarxos.routercaptain` |
 
