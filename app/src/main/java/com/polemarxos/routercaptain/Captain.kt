@@ -198,17 +198,15 @@ object Captain {
                 s.update { it.copy(hosts = all, hostsFresh = true) }
             }
             Timers.runOverdue(app)
-            if (s.value.firmware?.update == null && Prefs.osCheckDue(System.currentTimeMillis())) scope.launch { checkOs(false) }
         } catch (e: Exception) {
             failed(e)
         }
     }
 
-    /** Lets the box look for a new FRITZ!OS. Without [asked] only a clear answer is shown. */
-    suspend fun checkOs(asked: Boolean) {
+    /** Lets the box look for a new FRITZ!OS. Only when the user presses the button. */
+    suspend fun checkOs() {
         if (s.value.osCheck == OsCheck.RUNNING) return
         s.update { it.copy(osCheck = OsCheck.RUNNING) }
-        Prefs.setOsTried(System.currentTimeMillis())
         var result = OsCheck.UNSURE
         var word = ""
         try {
@@ -227,9 +225,8 @@ object Captain {
             word = e.message ?: e.javaClass.simpleName
             result = if (e is Unreachable) OsCheck.FAILED else OsCheck.UNSURE
         } finally {
-            val clear = result == OsCheck.FOUND || result == OsCheck.NEWEST
-            if (clear) Prefs.setOsChecked(System.currentTimeMillis())
-            s.update { it.copy(osCheck = if (clear || asked) result else OsCheck.NONE) }
+            if (result == OsCheck.FOUND || result == OsCheck.NEWEST) Prefs.setOsChecked(System.currentTimeMillis())
+            s.update { it.copy(osCheck = result) }
         }
         DebugLog.log("FRITZ!OS check: $result ($word)")
     }

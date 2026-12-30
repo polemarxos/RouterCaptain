@@ -101,8 +101,6 @@ object Prefs {
     /** When the box last gave a clear answer about new FRITZ!OS versions. */
     val osChecked: StateFlow<Long> = osState
     fun setOsChecked(t: Long) { osState.value = t; sp?.edit()?.putLong("osChecked", t)?.apply() }
-    fun setOsTried(t: Long) { sp?.edit()?.putLong("osTried", t)?.apply() }
-    fun osCheckDue(now: Long): Boolean = (sp?.getLong("osTried", 0) ?: 0).let { now - it >= 24 * 3_600_000L || now < it }
 
     fun ownCuts(): List<Long> = sp?.getString("ownCuts", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
     fun addOwnCut(t: Long) { sp?.edit()?.putString("ownCuts", (ownCuts() + t).takeLast(10).joinToString(","))?.apply() }

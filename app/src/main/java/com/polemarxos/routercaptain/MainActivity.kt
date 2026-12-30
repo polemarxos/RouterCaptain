@@ -410,7 +410,7 @@ class MainActivity : AppCompatActivity(), Actions {
         }
     }
 
-    override fun checkOs() { lifecycleScope.launch { Captain.checkOs(true) } }
+    override fun checkOs() { lifecycleScope.launch { Captain.checkOs() } }
 
     override fun checkUpdate() {
         UpdateUi.state = UpdateState.Checking
