@@ -239,6 +239,16 @@ class BoxTests {
         assertNull(HostList.cleanMac("00:00:00:00:00:00")); assertEquals("AA:BB:CC:DD:EE:FF", HostList.cleanMac("aa-bb-cc-dd-ee-ff"))
     }
 
+    @Test fun newFritzOs() {
+        val b = box()
+        assertEquals(null to "Stopped", b.osUpdate())
+        b.lookForOs(); assertEquals(null to "NoUpdate", b.osUpdate())
+        fake.newOs = "154.08.21"; assertEquals("154.08.21" to "UpdateAvailable", b.osUpdate()); assertEquals("154.08.21", b.firmware().update)
+        assertEquals("8.21", Text.osVersion("154.08.21")); assertEquals("8.21", Text.osVersion("8.21")); assertEquals("", Text.osVersion("")); assertEquals("10.02", Text.osVersion("154.10.02"))
+        assertEquals(OsCheck.FOUND, OsCheck.verdict(true, "Stopped", 1)); assertNull(OsCheck.verdict(false, "NoUpdate", 1)); assertEquals(OsCheck.NEWEST, OsCheck.verdict(false, "NoUpdate", 2))
+        assertNull(OsCheck.verdict(false, "Started", 9)); assertEquals(OsCheck.FAILED, OsCheck.verdict(false, "Error", 2)); assertNull(OsCheck.verdict(false, "", 9))
+    }
+
     @Test fun newVersions() {
         val u = com.polemarxos.routercaptain.update.Updater
         for ((r, l) in listOf("1.5.1" to "1.5.0", "1.10.0" to "1.9.9", "v2.0" to "1.9")) { assertTrue(u.isNewer(r, l)); assertTrue(!u.isNewer(l, r)) }

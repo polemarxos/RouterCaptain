@@ -36,6 +36,7 @@ interface Actions {
     fun copyPassword(text: String) {}
     fun copyText(text: String) {}
     fun reboot() {}
+    fun checkOs() {}
     fun reconnect() {}
     fun closeConfirm() {}
     fun updateSettings(change: (Settings) -> Settings) {}

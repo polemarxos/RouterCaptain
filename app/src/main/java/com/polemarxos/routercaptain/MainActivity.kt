@@ -77,11 +77,12 @@ class MainActivity : AppCompatActivity(), Actions {
             val wakes by Prefs.wakes.collectAsState()
             val outages by Prefs.outages.collectAsState()
             val firebase by Prefs.firebase.collectAsState()
+            val osChecked by Prefs.osChecked.collectAsState()
             val state by Captain.state.collectAsState()
             CaptainTheme(settings.theme, settings.dynamicColor) {
                 AppScreen(
                     tab, { tab = it }, state,
-                    Saved(settings, favs, pauses, guestOff, host, remote, AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-'), BuildConfig.VERSION_NAME, wakes, outages, firebase?.project.orEmpty()),
+                    Saved(settings, favs, pauses, guestOff, host, remote, AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-'), BuildConfig.VERSION_NAME, wakes, outages, firebase?.project.orEmpty(), osChecked),
                     this, loginUi, confirmUi, outsideUi, pushUi, snackbar, now,
                 )
             }
@@ -408,6 +409,8 @@ class MainActivity : AppCompatActivity(), Actions {
             if (r != null && UpdateUi.state == null) UpdateUi.state = UpdateState.Available(r)
         }
     }
+
+    override fun checkOs() { lifecycleScope.launch { Captain.checkOs(true) } }
 
     override fun checkUpdate() {
         UpdateUi.state = UpdateState.Checking

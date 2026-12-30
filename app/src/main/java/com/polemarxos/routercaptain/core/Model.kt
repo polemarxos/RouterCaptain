@@ -101,9 +101,27 @@ data class Guest(
     val radioOff: Boolean = false,
 )
 
+/** What a search for a new FRITZ!OS came to. UNSURE = the box gave no clear answer. */
+enum class OsCheck {
+    NONE, RUNNING, FOUND, NEWEST, FAILED, UNSURE;
+
+    companion object {
+        /** null = ask again. An early "no update" can still be the answer to the last search. */
+        fun verdict(available: Boolean, state: String, round: Int): OsCheck? = when {
+            available -> FOUND
+            state.contains("error", true) -> if (round >= 2) FAILED else null
+            state.equals("NoUpdate", true) -> if (round >= 2) NEWEST else null
+            else -> null
+        }
+    }
+}
+
 data class Firmware(val model: String, val version: String, val uptime: Long, val update: String? = null)
 
 object Text {
+    /** "154.08.20" → "8.20": the first number is the model's. */
+    fun osVersion(v: String): String = v.split('.').let { p -> (if (p.size >= 3) p.drop(1) else p).joinToString(".").let { if (p.size >= 2) it.removePrefix("0") else it } }
+
     /** 12_345_678 bit/s → "12.3 Mbit/s" (router speeds are given in bits). */
     fun bits(bps: Long, comma: Boolean = false): String {
         val s = when {

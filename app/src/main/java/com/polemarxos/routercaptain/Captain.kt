@@ -32,6 +32,7 @@ data class State(
     val guest: Guest? = null,
     val guestKnown: Boolean = false,
     val firmware: Firmware? = null,
+    val osCheck: OsCheck = OsCheck.NONE,
     val waking: Map<String, WakeStep> = emptyMap(),
     /** Things being changed now: a MAC, "guest", "reboot"… */
     val busy: Set<String> = emptySet(),
@@ -197,9 +198,40 @@ object Captain {
                 s.update { it.copy(hosts = all, hostsFresh = true) }
             }
             Timers.runOverdue(app)
+            if (s.value.firmware?.update == null && Prefs.osCheckDue(System.currentTimeMillis())) scope.launch { checkOs(false) }
         } catch (e: Exception) {
             failed(e)
         }
+    }
+
+    /** Lets the box look for a new FRITZ!OS. Without [asked] only a clear answer is shown. */
+    suspend fun checkOs(asked: Boolean) {
+        if (s.value.osCheck == OsCheck.RUNNING) return
+        s.update { it.copy(osCheck = OsCheck.RUNNING) }
+        Prefs.setOsTried(System.currentTimeMillis())
+        var result = OsCheck.UNSURE
+        var word = ""
+        try {
+            use(true) { it.lookForOs() }
+            for (round in 1..15) {
+                delay(3_000)
+                val (version, state) = use(true) { it.osUpdate() }
+                word = state
+                result = OsCheck.verdict(version != null, state, round) ?: continue
+                if (version != null) s.update { it.copy(firmware = it.firmware?.copy(update = version)) }
+                break
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            word = e.message ?: e.javaClass.simpleName
+            result = if (e is Unreachable) OsCheck.FAILED else OsCheck.UNSURE
+        } finally {
+            val clear = result == OsCheck.FOUND || result == OsCheck.NEWEST
+            if (clear) Prefs.setOsChecked(System.currentTimeMillis())
+            s.update { it.copy(osCheck = if (clear || asked) result else OsCheck.NONE) }
+        }
+        DebugLog.log("FRITZ!OS check: $result ($word)")
     }
 
     private suspend fun part(f: (Box) -> Unit) {

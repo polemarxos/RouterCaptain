@@ -141,6 +141,15 @@ class Box(
         return Firmware(v["NewModelName"] ?: info().model, v["NewSoftwareVersion"].orEmpty(), v["NewUpTime"]?.toLongOrNull() ?: 0, new)
     }
 
+    /** Makes the box itself ask its maker for a new version. The answer comes later in [osUpdate]. */
+    fun lookForOs() { call("UserInterface:1", "X_AVM-DE_CheckUpdate") }
+
+    /** The new version, or null, and the box's own word for how the search stands. */
+    fun osUpdate(): Pair<String?, String> {
+        val u = call("UserInterface:1", "GetInfo")
+        return u["NewX_AVM-DE_Version"].orEmpty().takeIf { u["NewUpgradeAvailable"] == "1" } to u["NewX_AVM-DE_UpdateState"].orEmpty()
+    }
+
     /** The box did not hand out its list file, so the devices are asked one by one. */
     var slowList = false
         private set

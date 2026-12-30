@@ -13,6 +13,8 @@ class FakeBox(val user: String = "captain", val password: String = "κωδικό
     var guestOn = false
     var requests = 0
     var lines = 1
+    var newOs = ""
+    var looked = false
     var eventLog = ""
     var pppUp = true
     var myFritz = true
@@ -76,11 +78,12 @@ class FakeBox(val user: String = "captain", val password: String = "κωδικό
             "GetInfo" -> when {
                 name.startsWith("DeviceInfo") -> mapOf("NewModelName" to "FRITZ!Box 7590", "NewSoftwareVersion" to "154.08.20", "NewUpTime" to "1040000")
                 name.startsWith("X_AVM-DE_MyFritz") -> mapOf("NewEnabled" to if (myFritz) "1" else "0", "NewDynDNSName" to "AbC123.myfritz.net", "NewPort" to "49317")
-                name.startsWith("UserInterface") -> mapOf("NewUpgradeAvailable" to "0", "NewX_AVM-DE_Version" to "")
+                name.startsWith("UserInterface") -> mapOf("NewUpgradeAvailable" to if (newOs.isEmpty() || !looked) "0" else "1", "NewX_AVM-DE_Version" to if (looked) newOs else "", "NewX_AVM-DE_UpdateState" to if (!looked) "Stopped" else if (newOs.isEmpty()) "NoUpdate" else "UpdateAvailable")
                 name.startsWith("WLAN") -> mapOf("NewEnable" to if (if (guest) guestOn else homeOn) "1" else "0", "NewSSID" to if (guest) "Cafe; Guests" else "Home", "NewBeaconType" to "11iandWPA3")
                 name.startsWith("WANPPP") && !pppUp -> mapOf("NewConnectionStatus" to "Disconnected", "NewUptime" to "0", "NewExternalIPAddress" to "0.0.0.0")
                 else -> mapOf("NewConnectionStatus" to "Connected", "NewUptime" to "93784", "NewExternalIPAddress" to "203.0.113.7")
             }
+            "X_AVM-DE_CheckUpdate" -> { looked = true; emptyMap() }
             "X_AVM-DE_GetHostListPath" -> mapOf("NewX_AVM-DE_HostListPath" to "/devicehostlist.lua?sid=1")
             "X_AVM-DE_WakeOnLANByMACAddress" -> { woken += arg("NewMACAddress"); emptyMap() }
             "GetHostNumberOfEntries" -> mapOf("NewHostNumberOfEntries" to "4")

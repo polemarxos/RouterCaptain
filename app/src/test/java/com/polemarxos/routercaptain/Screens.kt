@@ -219,6 +219,15 @@ class Screens {
         }
     }
 
+    @Test fun fritzOs() {
+        val f = Demo.state.firmware!!
+        val cases = listOf("found" to Demo.state.copy(firmware = f.copy(update = "154.08.21")), "newest" to Demo.state, "running" to Demo.state.copy(osCheck = OsCheck.RUNNING), "failed" to Demo.state.copy(osCheck = OsCheck.FAILED), "unsure" to Demo.state.copy(osCheck = OsCheck.UNSURE))
+        for ((n, st) in cases) {
+            show("el", false, 1.3f) { AppScreen(Tab.ROUTER, {}, st.copy(line = null, traffic = null), Demo.saved.copy(outages = OutageLog(), osChecked = Demo.now - 7_200_000), Actions.None, now = Demo.now) }
+            save(page(), "app/build/layout/os-$n.png")
+        }
+    }
+
     @Test fun logCanBeCopied() {
         var copied = 0
         val a = object : Actions { override fun copyLog() { copied++ } }

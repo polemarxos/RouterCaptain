@@ -243,6 +243,13 @@
     <string name="watch_err_phone">This is google-services.json from step 1. Choose the private key from Service accounts here.</string>
     <string name="watch_err_project">This key belongs to another Firebase project. Both files must come from the same one.</string>
     <string name="watch_err_nokey">This is not the private key from Service accounts.</string>
+    <string name="os_news">New FRITZ!OS version</string>
+    <string name="os_install">Install it at fritz.box under System, Update. The internet drops for a few minutes meanwhile.</string>
+    <string name="os_newest">You have the newest version. Checked: %1$s</string>
+    <string name="os_check">Check for updates now</string>
+    <string name="os_checking">The FRITZ!Box is checking…</string>
+    <string name="os_failed">The check failed. Is the FRITZ!Box online?</string>
+    <string name="os_unsure">The FRITZ!Box did not say whether there is a new version. Look at fritz.box under System, Update.</string>
     <string name="outages_unread">The event log is written in words that the app does not know yet, so outages cannot be shown. Send the error log, it contains an example.</string>
     <string name="dur_m">%1$d min</string>
 </resources>

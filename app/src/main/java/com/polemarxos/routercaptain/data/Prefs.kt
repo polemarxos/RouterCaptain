@@ -51,6 +51,7 @@ object Prefs {
         favState.value = readFavourites(p.getString("favourites", null))
         pauseState.value = runCatching { JSONObject(p.getString("pauses", "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getLong(it) } } }.getOrDefault(emptyMap())
         guestState.value = p.getLong("guestOff", 0)
+        osState.value = p.getLong("osChecked", 0)
         firebaseState.value = FirebaseConfig.saved(p.getString("firebase", null))
         outageState.value = readOutages(p.getString("outages", null))
         wakeState.value = runCatching { JSONObject(p.getString("wakes", "{}")!!).let { o -> o.keys().asSequence().associateWith { o.getLong(it) } } }.getOrDefault(emptyMap())
@@ -96,6 +97,13 @@ object Prefs {
     val outages: StateFlow<OutageLog> = outageState
 
     /** When the user cut the connection from this app; the newest ten. */
+    private val osState = MutableStateFlow(0L)
+    /** When the box last gave a clear answer about new FRITZ!OS versions. */
+    val osChecked: StateFlow<Long> = osState
+    fun setOsChecked(t: Long) { osState.value = t; sp?.edit()?.putLong("osChecked", t)?.apply() }
+    fun setOsTried(t: Long) { sp?.edit()?.putLong("osTried", t)?.apply() }
+    fun osCheckDue(now: Long): Boolean = (sp?.getLong("osTried", 0) ?: 0).let { now - it >= 24 * 3_600_000L || now < it }
+
     fun ownCuts(): List<Long> = sp?.getString("ownCuts", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
     fun addOwnCut(t: Long) { sp?.edit()?.putString("ownCuts", (ownCuts() + t).takeLast(10).joinToString(","))?.apply() }
 
@@ -155,7 +163,7 @@ object Prefs {
 
     fun setLogin(l: Login?) {
         val e = sp?.edit() ?: return
-        if (l == null) e.remove("host").remove("user").remove("secret").remove("udn").remove("remote").remove("pins").remove("hosts").remove("outages").remove("ownCuts").also { outageState.value = OutageLog() }
+        if (l == null) e.remove("host").remove("user").remove("secret").remove("udn").remove("remote").remove("pins").remove("hosts").remove("outages").remove("ownCuts").remove("osChecked").remove("osTried").also { outageState.value = OutageLog(); osState.value = 0 }
         else e.putString("host", l.host).putString("user", l.user).putString("secret", Vault.lock(l.password)).putString("udn", l.udn)
             .putString("remote", l.remote).putStringSet("pins", l.pins)
         e.apply()

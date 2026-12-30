@@ -242,6 +242,13 @@
     <string name="watch_err_phone">Αυτό είναι το google-services.json του βήματος 1. Εδώ διάλεξε το ιδιωτικό κλειδί από το Service accounts.</string>
     <string name="watch_err_project">Το κλειδί είναι από άλλο project στο Firebase. Τα δύο αρχεία πρέπει να είναι από το ίδιο.</string>
     <string name="watch_err_nokey">Αυτό δεν είναι το ιδιωτικό κλειδί από το Service accounts.</string>
+    <string name="os_news">Νέα έκδοση FRITZ!OS</string>
+    <string name="os_install">Εγκατάσταση από το fritz.box, στο System, Update. Το internet κόβεται για λίγα λεπτά.</string>
+    <string name="os_newest">Έχεις την πιο νέα έκδοση. Έλεγχος: %1$s</string>
+    <string name="os_check">Έλεγχος για ενημέρωση τώρα</string>
+    <string name="os_checking">Το FRITZ!Box ελέγχει…</string>
+    <string name="os_failed">Ο έλεγχος απέτυχε. Έχει internet το FRITZ!Box;</string>
+    <string name="os_unsure">Το FRITZ!Box δεν απάντησε αν υπάρχει νέα έκδοση. Δες στο fritz.box, στο System, Update.</string>
     <string name="outages_unread">Το ημερολόγιο έχει διατύπωση που η εφαρμογή δεν αναγνωρίζει ακόμα, οπότε δεν μπορεί να δείξει διακοπές. Στείλε το αρχείο σφαλμάτων, έχει ένα παράδειγμα.</string>
     <string name="dur_m">%1$d λ.</string>
 </resources>

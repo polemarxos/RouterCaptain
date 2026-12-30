@@ -1,5 +1,7 @@
 package com.polemarxos.routercaptain.ui
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +36,8 @@ data class Saved(
     val outages: OutageLog = OutageLog(),
     /** Name of the Firebase project, or empty. */
     val project: String = "",
+    /** When the box last said whether there is a new FRITZ!OS. */
+    val osChecked: Long = 0,
 )
 
 @Composable
@@ -66,7 +70,11 @@ fun AppScreen(
                         Tab.SETTINGS -> Icons.Outlined.Settings to R.string.tab_settings
                     }
                     NavigationBarItem(
-                        selected = tab == t, onClick = { onTab(t) }, icon = { Icon(icon, null) },
+                        selected = tab == t, onClick = { onTab(t) }, icon = {
+                            val news = t == Tab.ROUTER && state.firmware?.update != null
+                            val says = stringResource(R.string.os_news)
+                            BadgedBox({ if (news) Badge(Modifier.semantics { contentDescription = says }) }) { Icon(icon, null) }
+                        },
                         label = {
                             // Greek labels are long: shrink instead of cutting them.
                             BasicText(
@@ -91,7 +99,7 @@ fun AppScreen(
                 Tab.HOME -> home(state, saved, actions, now)
                 Tab.DEVICES -> devices(state, saved, actions, now)
                 Tab.GUEST -> item { GuestScreen(state, saved, actions, now) }
-                Tab.ROUTER -> item { RouterScreen(state, saved.outages, actions, now) }
+                Tab.ROUTER -> item { RouterScreen(state, saved.outages, actions, now, saved.osChecked) }
                 Tab.SETTINGS -> item { SettingsScreen(saved, state, outside, push, actions, if (local) ({ onTab(Tab.HOME) }) else null) }
             }
         }

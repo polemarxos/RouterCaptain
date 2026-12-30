@@ -27,10 +27,12 @@ import androidx.compose.ui.unit.sp
 import com.polemarxos.routercaptain.Link
 import com.polemarxos.routercaptain.R
 import com.polemarxos.routercaptain.State
+import com.polemarxos.routercaptain.core.OsCheck
+import com.polemarxos.routercaptain.core.Text as Words
 import com.polemarxos.routercaptain.core.Traffic
 
 @Composable
-fun RouterScreen(state: State, outages: com.polemarxos.routercaptain.data.OutageLog, actions: Actions, now: Long) {
+fun RouterScreen(state: State, outages: com.polemarxos.routercaptain.data.OutageLog, actions: Actions, now: Long, osChecked: Long = 0) {
     var ask by remember { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Title(stringResource(R.string.tab_router), actions::refresh, state.link == Link.CONNECTING)
@@ -50,9 +52,9 @@ fun RouterScreen(state: State, outages: com.polemarxos.routercaptain.data.Outage
         OutageCard(outages, now, actions, state.logUnread)
         state.firmware?.let { f ->
             SectionCard(f.model) {
-                InfoRow("FRITZ!OS", f.version.substringAfter('.', f.version))
+                InfoRow("FRITZ!OS", Words.osVersion(f.version))
                 InfoRow(stringResource(R.string.running_for), duration(f.uptime))
-                if (f.update != null) Text(stringResource(R.string.os_update, f.update.substringAfter('.', f.update)), color = MaterialTheme.colorScheme.tertiary)
+                OsUpdate(f.update, state.osCheck, osChecked, now, state.link == Link.OK, actions)
             }
         }
         val busy = state.busy.any { it == "reboot" || it == "reconnect" }
@@ -77,6 +79,26 @@ fun RouterScreen(state: State, outages: com.polemarxos.routercaptain.data.Outage
         confirmButton = { TextButton({ ask = null; if (reboot) actions.reboot() else actions.reconnect() }) { Text(stringResource(if (reboot) R.string.reboot else R.string.new_ip)) } },
         dismissButton = { TextButton({ ask = null }) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@Composable
+private fun OsUpdate(update: String?, check: OsCheck, checked: Long, now: Long, ready: Boolean, actions: Actions) {
+    val small = MaterialTheme.typography.bodySmall
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    if (update != null) {
+        Text(stringResource(R.string.os_update, Words.osVersion(update)).trimEnd(' ', ':'), color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.os_install), style = small, color = quiet)
+        return
+    }
+    when {
+        check == OsCheck.FAILED -> Text(stringResource(R.string.os_failed), style = small, color = MaterialTheme.colorScheme.error)
+        check == OsCheck.UNSURE -> Text(stringResource(R.string.os_unsure), style = small, color = quiet)
+        checked > 0 -> Text(stringResource(R.string.os_newest, dayTime(checked, now)), style = small, color = quiet)
+    }
+    if (check == OsCheck.RUNNING) Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+        Text(stringResource(R.string.os_checking))
+    } else TextButton(actions::checkOs, enabled = ready) { Text(stringResource(R.string.os_check)) }
 }
 
 @Composable

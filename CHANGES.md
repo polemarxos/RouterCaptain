@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.0
+- FRITZ!OS updates: the app asks the FRITZ!Box to look for a new version, once a day when you open the app or with the button on the Router screen. A dot on the Router tab shows when there is one
+
 ## 1.6.0
 - Alerts: choose the server key in the app as well, and it copies one finished command that installs the server program and sends a test. The key is not saved on the phone
 

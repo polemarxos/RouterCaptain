@@ -20,7 +20,7 @@ An Android companion for the FRITZ!Box: the everyday things with one tap, withou
 - **Pause the internet** of a device for 30 minutes, 1 or 3 hours, or until you bring it back
 - **Guest Wi-Fi**: on and off, QR code, password, automatic switch-off after 2, 4 or 8 hours
 - **From anywhere**: with your MyFRITZ! address every button also works away from home, without a VPN
-- **Router**: internet state, public IP, line speed, live traffic, FRITZ!OS version, new IP, restart
+- **Router**: internet state, public IP, line speed, live traffic, FRITZ!OS version with a check for updates, new IP, restart
 - **Without a FRITZ!Box**: turn off FRITZ!Box support and the app is a plain Wake on LAN app for any router, on the home Wi-Fi only
 - **Internet outages**: when, how long and why, read from the FRITZ!Box's own event log when you open the app. No background work
 - **Alert when the internet is down**: a notification on your phone, sent by a small program on your own server. The app gives you one command that installs it, see [below](#alert-when-the-internet-is-down)
